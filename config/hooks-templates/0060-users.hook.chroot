@@ -1,46 +1,85 @@
 #!/bin/bash
-# Dua akun: spider untuk pemakaian harian, admin untuk administrasi.
+# 0060-users.hook.chroot — SpiderOS account & privilege hardening
+# Dijalankan di dalam chroot oleh `lb build` (Debian 13 / live-build 11).
 set -e
 
-# Admin: satu-satunya akun yang boleh sudo.
-if ! id admin >/dev/null 2>&1; then
-    useradd -m -s /bin/bash admin
-fi
+SUDOERS_FILE=/etc/sudoers.d/99-spideros-no-sudo
+DEVICE_GROUPS=(audio video plugdev users bluetooth netdev lp scanner)
+GROUP_CSV=$(IFS=,; echo "${DEVICE_GROUPS[*]}")
 
-# Hak perangkat untuk admin.
-for g in sudo audio video plugdev bluetooth dialout cdrom users; do
-    if getent group "$g" >/dev/null 2>&1; then
-        usermod -aG "$g" admin
-    fi
-done
+ensure_groups() {
+    local g
+    for g in "$@"; do
+        getent group "$g" >/dev/null 2>&1 || groupadd "$g"
+    done
+}
 
-echo 'admin:admin123' | chpasswd
-chage -E -1 -M -1 admin 2>/dev/null || true
-cp -a /etc/skel/. /home/admin/ 2>/dev/null || true
-chown -R admin:admin /home/admin
-chmod 700 /home/admin
+# Grup perangkat (netdev/lp/scanner tidak selalu ada di image minimal).
+ensure_groups sudo "${DEVICE_GROUPS[@]}"
 
-# Spider: live-config gagal membuatnya karena UID 1000 dipakai admin,
-# jadi dibuat di sini saat build.
+# ---------------------------------------------------------------- spider ---
 if ! id spider >/dev/null 2>&1; then
     useradd -m -s /bin/bash spider
-    echo 'spider:live' | chpasswd
-    for g in audio video plugdev bluetooth users; do
-        if getent group "$g" >/dev/null 2>&1; then
-            usermod -aG "$g" spider
-        fi
-    done
     cp -a /etc/skel/. /home/spider/ 2>/dev/null || true
-    chown -R spider:spider /home/spider
-    chmod 700 /home/spider
+fi
+echo 'spider:live' | chpasswd
+chage -E -1 -M -1 spider 2>/dev/null || true
+
+# Set eksplisit SELURUH supplementary groups -> otomatis membuang spider
+# dari grup mana pun di luar daftar, termasuk "sudo".
+usermod -G "$GROUP_CSV" spider
+gpasswd -d spider sudo >/dev/null 2>&1 || true
+deluser  spider sudo >/dev/null 2>&1 || true
+
+# Assertion: gagal build jika spider masih di grup sudo.
+if id -nG spider | grep -qw sudo; then
+    echo "FATAL: spider masih menjadi anggota grup sudo" >&2
+    exit 1
 fi
 
-# Larangan sudo untuk spider; menimpa aturan NOPASSWD dari live-config.
-cat > /etc/sudoers.d/99-spideros-no-sudo <<'EOF'
-spider ALL=(ALL:ALL) !ALL
-EOF
-chmod 0440 /etc/sudoers.d/99-spideros-no-sudo
+# ---------------------------------------------------------------- admin ---
+if ! id admin >/dev/null 2>&1; then
+    useradd -m -s /bin/bash admin
+    cp -a /etc/skel/. /home/admin/ 2>/dev/null || true
+fi
+echo 'admin:admin123' | chpasswd
+chage -E -1 -M -1 admin 2>/dev/null || true
 
+usermod -aG sudo admin
+for g in "${DEVICE_GROUPS[@]}"; do
+    usermod -aG "$g" admin
+done
+
+# ----------------------------------------------------------- home & root ---
+for u in spider admin; do
+    chown -R "$u:" "/home/$u"
+    chmod 0700 "/home/$u"
+done
 passwd -l root >/dev/null 2>&1 || true
 
-echo "OK: admin dan spider siap."
+# ---------------------------------------------------------------- sudoers --
+cat > "$SUDOERS_FILE" <<'EOF'
+# SpiderOS — larangan absolut untuk akun harian.
+spider ALL=(ALL:ALL) !ALL
+EOF
+chown root:root "$SUDOERS_FILE"
+chmod 0440 "$SUDOERS_FILE"
+
+# Strict: sudoers rusak = build dibatalkan.
+if ! visudo -cf "$SUDOERS_FILE"; then
+    echo "FATAL: $SUDOERS_FILE tidak valid — build dibatalkan" >&2
+    exit 1
+fi
+if ! visudo -c >/dev/null 2>&1; then
+    echo "FATAL: konfigurasi sudoers keseluruhan tidak valid — build dibatalkan" >&2
+    exit 1
+fi
+
+# Assertion fungsional: jangan percaya pada rule !ALL saja.
+# Jika spider masih bisa menjalankan perintah via sudo, build gagal.
+if su -s /bin/bash - spider -c 'sudo -n /usr/bin/true' >/dev/null 2>&1; then
+    echo "FATAL: spider masih bisa sudo -n — build dibatalkan" >&2
+    exit 1
+fi
+
+echo "OK: spider (no-sudo), admin (sudo), sudoers tervalidasi."

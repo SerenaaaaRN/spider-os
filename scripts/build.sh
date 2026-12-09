@@ -5,6 +5,8 @@ set -euo pipefail
 VER="${1:-dev}"
 cd "$(dirname "$0")/.."
 ./scripts/stage-spider-sense.sh
+# Pastikan hook (termasuk 0060-users) selalu terpasang dari template.
+./scripts/install-hooks.sh
 sudo lb clean
 sudo lb config
 sudo lb build 2>&1 | tee build.log

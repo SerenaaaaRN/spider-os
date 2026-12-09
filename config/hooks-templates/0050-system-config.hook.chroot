@@ -6,9 +6,20 @@ set -e
 # Browser default
 update-alternatives --set x-www-browser /usr/bin/firefox-esr || true
 
-# Firewall: aktif saat boot, tolak koneksi masuk
-sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf || true
-systemctl enable ufw || true
+# Firewall: aktif saat boot, tolak koneksi masuk / izinkan keluar.
+# Tidak memakai `|| true`: kegagalan di sini harus menggagalkan build.
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+ufw default deny incoming
+ufw default allow outgoing
+systemctl enable ufw || {
+    mkdir -p /etc/systemd/system/multi-user.target.wants
+    ln -sf /lib/systemd/system/ufw.service \
+        /etc/systemd/system/multi-user.target.wants/ufw.service
+}
+if ! systemctl is-enabled ufw 2>/dev/null | grep -qx enabled; then
+    echo "FATAL: ufw tidak enabled — build dibatalkan" >&2
+    exit 1
+fi
 
 # Bersihkan cache apt agar ISO lebih kecil
 apt-get clean

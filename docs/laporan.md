@@ -42,7 +42,7 @@ Akhir kata, kami berharap laporan ini dapat memberikan manfaat bagi pembaca, khu
 
 ## 1.1 Latar Belakang
 
-Sistem operasi merupakan perangkat lunak dasar yang mengelola sumber daya perangkat keras dan menyediakan lingkungan bagi aplikasi untuk dijalankan. Salah satu keluarga sistem operasi yang paling luas digunakan adalah Linux, sistem operasi sumber terbuka yang dikembangkan oleh Linus Torvalds sejak tahun 1991 dan berbasis pada kernel Unix-like ([IBM, n.d.]). Sifatnya yang open source memungkinkan siapa pun untuk mempelajari, memodifikasi, dan mendistribusikan ulang kode sumbernya, sehingga muncul berbagai distribusi seperti Debian, Ubuntu, dan Fedora.
+Menurut Silberschatz et al. (2013), sistem operasi bertindak sebagai perantara antara pengguna dan perangkat keras serta menyediakan lingkungan agar program dapat dijalankan secara nyaman dan efisien. Salah satu keluarga sistem operasi yang paling luas digunakan adalah Linux, sistem operasi sumber terbuka yang dikembangkan oleh Linus Torvalds sejak tahun 1991 dan berbasis pada kernel Unix-like ([IBM, n.d.]). Sifatnya yang open source memungkinkan siapa pun untuk mempelajari, memodifikasi, dan mendistribusikan ulang kode sumbernya, sehingga muncul berbagai distribusi seperti Debian, Ubuntu, dan Fedora.
 
 Debian merupakan distribusi Linux yang dikembangkan oleh komunitas Debian Project dan dikenal stabil serta memiliki siklus rilis yang teratur. Salah satu cara memanfaatkan Debian secara fleksibel adalah melalui remastering, yaitu proses mengambil distribusi yang sudah ada, menyesuaikan paket, konfigurasi, dan tampilannya, lalu membungkusnya kembali menjadi berkas image ISO baru. Remastering berbeda dengan membangun sistem dari awal seperti Linux From Scratch; proses ini memungkinkan pembuatan distro turunan dengan waktu dan kompleksitas yang jauh lebih rendah.
 
@@ -97,7 +97,7 @@ Batasan dalam proyek ini adalah sebagai berikut:
 Laporan ini tersusun atas lima bab dengan sistematika sebagai berikut:
 
 1. **BAB I PENDAHULUAN** berisi latar belakang, rumusan masalah, tujuan, manfaat, batasan masalah, dan sistematika penulisan.
-2. **BAB II KAJIAN PUSTAKA** berisi landasan teori tentang sistem operasi, Linux, remastering, live-build, Rational Unified Process, serta aplikasi pendukung yang digunakan.
+2. **BAB II KAJIAN PUSTAKA** berisi landasan teori tentang remastering, Live Debian dan live-build, Rational Unified Process, serta teknologi yang dipakai Spider-Sense.
 3. **BAB III PERANCANGAN** berisi analisis kebutuhan, perancangan tampilan, integrasi aplikasi, proses remastering, dan perancangan Spider-Sense.
 4. **BAB IV HASIL DAN PEMBAHASAN** berisi hasil implementasi, proses pembuatan ISO, hasil pengujian, serta pembahasan keterbatasan.
 5. **BAB V PENUTUP** berisi kesimpulan yang menjawab rumusan masalah dan saran untuk pengembangan selanjutnya.
@@ -109,55 +109,29 @@ Laporan ini tersusun atas lima bab dengan sistematika sebagai berikut:
 
 ## 2.1 Pendahuluan
 
-Bab ini membahas konsep dan teori dasar yang menjadi landasan proyek. Pembahasan meliputi sistem operasi secara umum, arsitektur Linux, konsep distro dan remastering, mekanisme Live Debian serta live-build, metode pengembangan Rational Unified Process, dan teknologi yang dipakai dalam komponen Spider-Sense.
+Bab ini membahas konsep dan teori dasar yang menjadi landasan proyek. Pembahasan meliputi konsep remastering dan distro turunan, mekanisme Live Debian serta live-build, metode pengembangan Rational Unified Process, dan teknologi yang dipakai dalam komponen Spider-Sense.
 
 ## 2.2 Landasan Teori
 
-### 2.2.1 Sistem Operasi
+### 2.2.1 Remastering dan Distro Turunan
 
-Sistem operasi merupakan program yang bertindak sebagai perantara antara pengguna komputer dan perangkat keras. Menurut Silberschatz, Galvin, dan Gagne (2013), sistem operasi menyediakan lingkungan agar pengguna dapat menjalankan program secara nyaman dan efisien, dengan fungsi utama berupa manajemen proses, manajemen memori, manajemen berkas, dan pengaturan perangkat input/output.
+Remastering adalah proses mengambil distribusi Linux yang sudah ada, menyesuaikan paket dan tampilannya, lalu membungkusnya kembali menjadi image ISO baru. Pendekatan ini lebih praktis dibandingkan membangun sistem operasi dari awal seperti Linux From Scratch.
 
-Dalam konteks proyek ini, pemahaman tersebut dipakai untuk menjelaskan bagaimana ISO live dapat berjalan langsung di memori, bagaimana initramfs mencari media live, serta bagaimana lapisan overlay memungkinkan sistem ditulis sementara di RAM tanpa mengubah media boot.
+Distro hasil remastering pernah dibangun untuk keperluan pendidikan, misalnya Live CD GNU/Linux untuk dunia pendidikan (Auliansyah & Kusniawati, 2015) dan Juppix untuk mahasiswa (Chroboczek & Lebresne, 2012); Rocha (2017) membahas otomatisasi pembangunan sistem operasi berbasis Linux. Kajian ini mendukung keputusan proyek memakai live-build dan membatasi perubahan pada lapisan konfigurasi serta paket.
 
-### 2.2.2 Linux
-
-Linux adalah sistem operasi sumber terbuka berbasis Unix yang pertama kali dikembangkan oleh Linus Torvalds pada tahun 1991. IBM (n.d.) menyatakan bahwa Linux merupakan sistem operasi open source berbasis Unix yang sangat bergantung pada kernel untuk mengelola perangkat keras dan perangkat lunak. Kernel berperan sebagai penghubung antara aplikasi dan perangkat keras, sementara pustaka sistem dan utilitas membentuk distro lengkap yang dapat digunakan oleh pengguna akhir.
-
-Keterbukaan kode sumber Linux mendorong munculnya banyak distribusi. Sebuah distro pada umumnya terdiri atas kernel, kumpulan paket perangkat lunak, utilitas sistem, dan lingkungan desktop. karena itu, struktur distro dapat dimodifikasi ulang sesuai kebutuhan, termasuk untuk kustomisasi visual.
-
-### 2.2.3 Distribusi dan Remastering Linux
-
-Remastering adalah proses mengambil distribusi Linux yang sudah ada, melakukan penyesuaian, lalu membungkusnya kembali menjadi image ISO baru. Modifikasi yang umum dilakukan meliputi penambahan atau pengurangan paket, penggantian wallpaper, tema, dan splash screen, serta pengaturan konfigurasi sistem seperti jaringan dan keamanan.
-
-Pendekatan ini lebih praktis dibandingkan membangun sistem operasi dari awal. Beberapa penelitian sebelumnya menunjukkan bahwa distro turunan dapat dibangun untuk keperluan pendidikan, misalnya distribusi Live CD GNU/Linux untuk dunia pendidikan (Auliansyah & Kusniawati, 2015), XenoBuntu untuk pembelajaran sistem operasi real-time (Litayem et al., 2011), dan IQROS untuk pendidikan berbasis sistem operasi sumber terbuka (Reyhandendra et al., 2023).
-
-### 2.2.4 Live Debian dan live-build
+### 2.2.2 Live Debian dan live-build
 
 Live Debian adalah edisi Debian yang dapat dijalankan langsung dari media optik atau USB tanpa instalasi. Proses boot dimulai dari firmware yang memuat bootloader, kemudian kernel dan initramfs. Modul `live-boot` di dalam initramfs mencari media live, memasang berkas `filesystem.squashfs` yang bersifat read-only, lalu menumpuknya dengan overlay di atas tmpfs agar sistem tetap dapat ditulis selama sesi berjalan.
 
-`live-build` adalah perangkat resmi Debian Live yang digunakan untuk membangun image live melalui konfigurasi berbasis berkas. Seluruh pengaturan paket, hook, dan berkas includ disimpan sebagai file, sehingga proses build dapat diulang secara konsisten dan mudah didokumentasikan di Git. Dokumentasi resminya tersedia dalam Debian Live Manual (Debian Live Team, n.d.).
+`live-build` adalah perangkat resmi Debian Live untuk membangun image live melalui konfigurasi berbasis berkas, sehingga proses build dapat diulang dan didokumentasikan di Git. Konvensi direktori dan tahap build mengikuti Debian Live Manual serta halaman manual `live-build(7)` untuk trixie (Debian Live Team, n.d., 2025a, 2025b). Dibanding tool grafis seperti Cubic, live-build lebih manual tetapi memberi kontrol penuh atas hook, termasuk kompilasi aplikasi di dalam chroot.
 
-Pendekatan ini berbeda dengan tools berbasis antarmuka grafis seperti Cubic pada Ubuntu. Meski lebih manual, live-build memberikan kontrol penuh atas setiap tahap bootstrap, chroot, dan binary, termasuk kemampuan menjalankan hook untuk mengompilasi aplikasi di dalam chroot.
+### 2.2.3 Rational Unified Process
 
-### 2.2.5 Rational Unified Process
+Rational Unified Process (RUP) adalah kerangka pengembangan perangkat lunak yang iteratif, berpusat pada arsitektur, berorientasi pada kasus penggunaan, dan dikendalikan oleh risiko. Kruchten (2003) membaginya menjadi empat fase: inception, elaboration, construction, dan transition. Dalam proyek ini, inception menjadi studi literatur dan penentuan kebutuhan, elaborasi menjadi perancangan arsitektur dan konfigurasi awal, construction menjadi implementasi tema, paket, hook, dan Spider-Sense, serta transition menjadi pengujian ISO dan penyusunan panduan pengguna.
 
-Rational Unified Process (RUP) adalah kerangka kerja pengembangan perangkat lunak yang iteratif, berpusat pada arsitektur, berorientasi pada kasus penggunaan, dan dikendalikan oleh risiko. Kruchten (2003) menjelaskan bahwa RUP bukan proses yang kaku, melainkan kerangka yang dapat disesuaikan dengan kebutuhan proyek. Empat fase utamanya adalah inception, elaboration, construction, dan transition.
+### 2.2.4 Rust dan Spider-Sense
 
-Dalam proyek ini, fase inception dipetakan ke studi literatur dan penentuan kebutuhan, elaborasi ke perancangan arsitektur dan konfigurasi awal, construction ke implementasi tema, paket, hook, dan Spider-Sense, serta transition ke pengujian ISO dan penyusunan panduan pengguna.
-
-### 2.2.6 Rust dan Spider-Sense
-
-Rust adalah bahasa pemrograman sistem yang menjamin memory safety tanpa garbage collector dan menghasilkan biner native tanpa runtime tambahan. Hal ini membuatnya sesuai untuk aplikasi monitor sistem yang membaca data kernel secara langsung. Dokumentasi resminya tersedia dalam The Rust Programming Language (Klabnik & Nichols, n.d.).
-
-Spider-Sense memanfaatkan berkas virtual di `/proc` sebagai sumber data. Modul `procfs` mengambil informasi CPU dan memori, `parser` mengurai teks secara manual, `sampler` menghitung perubahan penggunaan CPU antar sampel, dan `render` menampilkan hasil dalam bentuk frame ANSI bergaya neofetch. Seluruh komponen ditulis dengan pustaka standar Rust saja, sehingga tidak ada dependency eksternal yang perlu diunduh saat kompilasi di chroot.
-
-## 2.3 Penelitian Terkait
-
-Beberapa karya sebelumnya menjadi acuan dalam proyek ini. Fox (2014) membahas konsep sistem operasi melalui sudut pandang Linux. Bretthauer (2001) menelusuri sejarah perangkat lunak sumber terbuka, termasuk perkembangan GNU, BSD, dan Linux. Tan, Zhou, dan Fitzgerald (2020) mengkaji skala komunitas pengembang kernel Linux, menunjukkan bahwa ekosistem Linux terus berkembang melalui kontribusi komunitas global.
-
-Di bidang pembuatan distro turunan, Rocha (2017) membahas tantangan otomatisasi pembangunan sistem operasi berbasis Linux From Scratch, sementara Chroboczek dan Lebresne (2012) mendokumentasikan pengalaman membangun dan mendistribusikan Juppix, sebuah Live CD untuk mahasiswa. Untuk metode pengembangan, Mendoza et al. (2006) dan Rahayu serta Hadian (2014) menunjukkan penerapan RUP dalam proyek perangkat lunak skala kecil menengah.
-
-Kajian-kajian ini mendukung keputusan proyek untuk memakai live-build, membatasi perubahan pada lapisan konfigurasi dan paket, serta memakai RUP sebagai kerangka kerja pengelolaan proses.
+Rust menjamin memory safety tanpa garbage collector dan menghasilkan biner native tanpa runtime tambahan, sehingga sesuai untuk monitor sistem yang membaca data kernel (Klabnik & Nichols, n.d.). Spider-Sense memakai berkas virtual `/proc`: `procfs` mengambil data CPU dan memori, `parser` mengurai teks manual, `sampler` menghitung delta CPU, dan `render` merender frame ANSI. Seluruh modul memakai pustaka standar Rust saja, sehingga tidak ada dependency yang diunduh saat kompilasi di chroot.
 
 ---
 
@@ -223,6 +197,10 @@ Target utama adalah penggemar Spider-Man / pengguna muda. Kebutuhan mereka dipet
 
 Source proyek disimpan di Git dengan struktur `auto/`, `config/`, `scripts/`, `tools/`, `docs/`, dan `assets-final/`. Folder kerja build berada di path native VM `~/spider-os-build`, sedangkan folder bersama `/mnt/hgfs/SpiderOS-Share/spider-os` hanya dipakai untuk artefak ISO, log, dan screenshot.
 
+![Struktur repositori SpiderOS pada tahap persiapan](screenshots/P01-setup-1.png)
+
+*Gambar 3.1 — Checkpoint P1: struktur direktori proyek dan modul panduan terlihat di editor sebelum konfigurasi `live-build` dimulai.*
+
 Seluruh struktur codebase proyek dirancang mengikuti konvensi resmi **live-build** dan **Debian Live Manual**, bukan dibuat dari nol. Direktori `auto/` diadaptasi dari contoh yang disediakan paket `live-build` (`/usr/share/doc/live-build/examples/auto/`), sedangkan `config/package-lists/`, `config/hooks/live/`, dan `config/includes.chroot_after_packages/` adalah direktori standar yang dikenali oleh `lb config` dan `lb build` sesuai dokumentasi `live-build(7)`. Alur build mengikuti empat tahap resmi — config, bootstrap, chroot, binary — dan penamaan berkas `*.list.chroot`/`*.hook.chroot` juga mengikuti aturan tersebut. Di atas kerangka resmi itu, tim menambahkan komponen sendiri: `config/hooks-templates/` sebagai sumber hook terlacak, `scripts/` sebagai pembungkus build dan sinkronisasi, aset visual, serta aplikasi Spider-Sense.
 
 Semua hook disimpan sebagai template terlacak di `config/hooks-templates/`. Di VM, skrip `scripts/install-hooks.sh` menyalinnya ke `config/hooks/live/`. Skrip `scripts/setup-bootloaders.sh` mengisi splash dan warna ISOLINUX/GRUB setelah `lb config`.
@@ -232,6 +210,10 @@ Semua hook disimpan sebagai template terlacak di `config/hooks-templates/`. Di V
 Palet warna diambil langsung dari konstanta ANSI pada `tools/spider-sense/src/render/ansi.rs`: maroon (88), rose (174), cream (223), sand (180), dusk (138), sage (108), amber (179), dan merah terang untuk status BAHAYA. Seluruh aset visual mengikuti palet ini agar identitas sistem terasa satu kesatuan dengan komponen kodingnya.
 
 Enam aset final disiapkan dalam format PNG: wallpaper 1920×1080, login 1920×1080, logo 400×400 transparan, grub-bg 1920×1080, isolinux-splash 640×480, dan logo kecil 128×128. Tema diterapkan pada wallpaper XFCE, greeter LightDM, Plymouth, terminal, prompt bash, dan berkas `os-release`.
+
+![Preview awal aset visual SpiderOS](screenshots/P04-aset-preview-01.png)
+
+*Gambar 3.2 — Checkpoint P4: prototipe awal palet dan aset visual. Berkas ini masih berupa dummy dan diganti dengan aset final sebelum build Phase 6.*
 
 Identitas terminal disatukan dengan menjadikan `neofetch` sebagai symlink ke biner Spider-Sense. Nama pemanggil menentukan mode default: `neofetch` menampilkan satu frame lalu kembali ke prompt, sedangkan `spider-sense` dan `sense` menampilkan mode live.
 
@@ -263,6 +245,16 @@ Alur build adalah sebagai berikut:
 
 Strategi yang dipakai adalah satu build final untuk rilis, bukan build pada setiap fase.
 
+Bukti tahapan awal ditampilkan pada Gambar 3.3 dan Gambar 3.4. Keduanya berasal dari ISO baseline sebelum tema diterapkan, sehingga belum menunjukkan identitas visual SpiderOS final.
+
+![Hasil build ISO baseline](screenshots/P02-build-selesai-01.png)
+
+*Gambar 3.3 — Checkpoint P2: perintah `file` mengenali `live-image-amd64.hybrid.iso` sebagai ISO hybrid yang bootable. Ukuran 1,46 GB menunjukkan tahap sebelum tema ditambahkan.*
+
+![Boot menu ISO baseline di VMware](screenshots/P03-load-base-hasil-live-build.png)
+
+*Gambar 3.4 — Checkpoint P3: boot menu ISOLINUX pada ISO baseline. Sistem masih memakai identitas Debian karena branding diterapkan pada phase berikutnya.*
+
 ### 3.2.5 Perancangan Spider-Sense
 
 Spider-Sense terdiri dari delapan modul: `main`, `cli`, `model`, `parser`, `procfs`, `metrics`, `sampler`, dan `render`. Modul `render` dibagi lagi menjadi `art.rs` untuk seni ASCII, `ansi.rs` untuk palet warna, dan `mod.rs` untuk perakitan frame.
@@ -273,10 +265,10 @@ Opsi baris perintah yang tersedia adalah `--watch`, `--once`, `--no-color`, `--h
 
 | Akun | Kata sandi | Grup | Hak |
 |---|---|---|---|
-| `spider` | `live` | grup perangkat dari `live-config` | User harian; **tidak boleh menjalankan `sudo`** |
-| `admin` | `admin123` | `sudo`, `audio`, `video`, `plugdev`, `bluetooth`, `dialout`, `cdrom` | Administrator; satu-satunya yang bisa `sudo` |
+| `spider` | `live` | `audio`, `video`, `plugdev`, `users`, `bluetooth`, `netdev`, `lp`, `scanner` | User harian; **tidak boleh menjalankan `sudo`** |
+| `admin` | `admin123` | `sudo`, `audio`, `video`, `plugdev`, `users`, `bluetooth`, `netdev`, `lp`, `scanner` | Administrator; satu-satunya yang bisa `sudo` |
 
-Akun `admin` dibuat oleh hook `0060-users.hook.chroot` pada tahap chroot. Root dikunci dengan `passwd -l root`. Aturan `/etc/sudoers.d/99-spideros-no-sudo` (mode `440`) menimpa kebijakan grup `sudo` bawaan yang memasukkan `spider`, sehingga pemakai harian tidak bisa mengubah sistem. Home tiap akun berizin `700` dan dimiliki oleh akunnya masing-masing.
+Kedua akun dibuat oleh hook `0060-users.hook.chroot` pada tahap chroot. Keanggotaan grup `spider` ditetapkan eksplisit (`usermod -G`), lalu `gpasswd -d spider sudo` dan assertion `id -nG` memastikan akun harian tidak pernah masuk grup `sudo`. Root dikunci dengan `passwd -l root`. Sebagai defense in depth, `/etc/sudoers.d/99-spideros-no-sudo` (owner `root:root`, mode `440`, divalidasi `visudo -cf`) berisi `spider ALL=(ALL:ALL) !ALL`. Karena `live-config` menjalankan komponen `sudo` dan `policykit` saat boot dan dapat memberikan hak admin kepada `spider`, parameter boot `live-config.nocomponents=sudo,policykit` mematikan kedua komponen tersebut. Home tiap akun berizin `700` dan dimiliki oleh akunnya masing-masing.
 
 LightDM dikonfigurasi dengan `autologin-user=spider` dan `autologin-user-timeout=0`, sehingga target pengguna masuk langsung ke desktop. Bila sesi di-logout, layar login menampilkan kedua akun.
 
@@ -414,17 +406,13 @@ Beberapa saran untuk pengembangan selanjutnya:
 
 Auliansyah, N., & Kusniawati, N. (2015). Design GNU/Linux live CD distribution for education. *Advances in Social Science, Education and Humanities Research*. https://doi.org/10.2991/icaet-14.2014.30
 
-Bretthauer, D. (2001). Open source software: A history. OpenCommons, University of Connecticut.
-
 Chroboczek, J., & Lebresne, S. (2012). Juppix: A Linux Live-CD for undergraduate students. arXiv:1205.2748. https://arxiv.org/abs/1205.2748
 
 Debian Live Team. (n.d.). *Debian live manual*. https://live-team.pages.debian.net/live-manual/
 
-Debian Live Team. (2025). *lb_config(1), lb_build(1), live-build(7): halaman manual paket live-build untuk Debian trixie*. https://manpages.debian.org/trixie/live-build/lb_config.1.en.html
+Debian Live Team. (2025a). *lb_config(1), lb_build(1), live-build(7): halaman manual paket live-build untuk Debian trixie*. https://manpages.debian.org/trixie/live-build/lb_config.1.en.html
 
-Debian Live Team. (2025). *Sumber paket live-build 1:20250505+deb13u1 — functions/compatibility.sh dan scripts/build/chroot_includes_after_packages*. https://sources.debian.org/src/live-build/1%3A20250505%2Bdeb13u1/
-
-Fox, R. (2014). *Linux with operating system concepts*. Chapman and Hall/CRC. https://doi.org/10.1201/b17269
+Debian Live Team. (2025b). *Sumber paket live-build 1:20250505+deb13u1 — functions/compatibility.sh dan scripts/build/chroot_includes_after_packages*. https://sources.debian.org/src/live-build/1%3A20250505%2Bdeb13u1/
 
 IBM. (n.d.). *What is Linux?* https://www.ibm.com/think/topics/linux (diakses 24 November 2026)
 
@@ -432,19 +420,9 @@ Klabnik, S., & Nichols, C. (n.d.). *The Rust programming language*. https://doc.
 
 Kruchten, P. (2003). *The rational unified process: An introduction* (ed. 3). Addison-Wesley.
 
-Litayem, N., Ben Ahmed, A., & Ben Slim, S. (2011). Building XenoBuntu Linux distribution for teaching and prototyping real-time operating systems. *International Journal of Advanced Computer Science and Applications*. https://doi.org/10.14569/ijacsa.2011.020201
-
-Mendoza, L., Pérez, M., Díaz Antón, G., & Grimán, A. (2006). Tailoring RUP for LMS selection: A case study. *CLEI Electronic Journal*. https://doi.org/10.19153/cleiej.9.1.2
-
-Rahayu, S., & Hadian, M. F. (2014). Perancangan aplikasi penggajian berbasis web di Sekolah Menengah Kejuruan Islam Atturmudziyyah Garut. *Jurnal Algoritma*. https://doi.org/10.33364/algoritma/v.14-2.410
-
-Reyhandendra, B. A., Abdullahi, I. M., & Zakariya'u, G. (2023). Revolutionizing Quranic education for 4th grade student through customized open-source operating system. *Journal of Novel Engineering Science and Technology*. https://doi.org/10.56741/jnest.v2i02.308
-
 Rocha, L. A. (2017). INL (Is Not Linux): Challenges of building a new FOSS operating system. *International Journal on Data Science and Technology*. https://doi.org/10.11648/j.ijdst.20170301.12
 
 Silberschatz, A., Galvin, P. B., & Gagne, G. (2013). *Operating system concepts* (ed. 9). Wiley.
-
-Tan, X., Zhou, M., & Fitzgerald, B. (2020). Scaling open source communities: An empirical study of the Linux kernel. In *Proceedings of ICSE-Companion*. https://doi.org/10.1145/3377811.3380920
 
 ---
 
@@ -464,9 +442,12 @@ Tan, X., Zhou, M., & Fitzgerald, B. (2020). Scaling open source communities: An 
 
 | Bukti | Berkas |
 | --- | --- |
+| Lingkungan build | `docs/screenshots/P01-setup-1.png` |
+| Build ISO baseline | `docs/screenshots/P02-build-selesai-01.png`, `docs/screenshots/P02-hasil-build-iso-base.png` |
+| Uji boot baseline | `docs/screenshots/P03-load-base-hasil-live-build.png`, `docs/screenshots/P03-load-base-hasil-live-build-1.png` |
+| Prototipe aset visual (dummy) | `docs/screenshots/P04-aset-preview-01.png` |
 | Plymouth | `docs/screenshots/P10-boot-bios-1.png` |
 | Desktop, terminal, dan Spider-Sense | `docs/screenshots/P10-boot-bios-2.png` |
-| Proses setup dan build awal | `docs/screenshots/P01-setup-1.png`, `P02-build-selesai-01.png`, `P02-hasil-build-iso-base.png` |
 
 ## Lampiran C — Panduan singkat penggunaan
 

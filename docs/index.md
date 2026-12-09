@@ -40,6 +40,7 @@ Untuk pengerjaan, buka file phase yang relevan di `modules/`. File `modules/modu
 | Lampiran G, H — VirtualBox dan VMware | [`modules/lampiran-03-hypervisor.md`](modules/lampiran-03-hypervisor.md) | — |
 | Versi lengkap satu file (hasil generate) | [`modules/modul_guide.md`](modules/modul_guide.md) | — |
 | Laporan tugas besar (lengkap) | [`laporan.md`](laporan.md) | ✅ Identitas diganti placeholder |
+| Naskah presentasi (versi produk + demo langsung) | [`naskah_presentasi.md`](naskah_presentasi.md) | ✅ Siap latihan |
 | Panduan pengguna | [`panduan_pengguna.md`](panduan_pengguna.md) | ✅ Siap |
 | Catatan rilis | [`release_notes.md`](release_notes.md) | ✅ Siap |
 
