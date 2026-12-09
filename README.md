@@ -23,11 +23,12 @@ SpiderOS berjalan langsung dari flashdisk tanpa instalasi ke hard disk. ISO bers
 
 ## Status rilis
 
-| Item    | Nilai                                                              |
-| ------- | ------------------------------------------------------------------ |
-| ISO     | `spideros-v1.iso`                                                  |
-| Ukuran  | 1.930.952.704 byte (~1,80 GiB)                                     |
-| SHA-256 | `8eac0f45a948f01c671dbac81e5654153ed3c4d58c28173cc74df9a4965a74ca` |
+[![Build ISO](https://github.com/SerenaaaaRN/spider-os/actions/workflows/build-iso.yml/badge.svg)](https://github.com/SerenaaaaRN/spider-os/actions/workflows/build-iso.yml)
+
+| Item   | Nilai               |
+| ------ | ------------------- |
+| ISO    | `spideros-v1.1.iso` |
+| Ukuran | ~1,9 GB             |
 
 ## Struktur repositori
 
@@ -44,31 +45,36 @@ SpiderOS berjalan langsung dari flashdisk tanpa instalasi ke hard disk. ISO bers
 
 Semua hook disimpan sebagai template terlacak di `config/hooks-templates/`. Folder `config/hooks/` di-ignore dan dibuat di VM oleh `scripts/install-hooks.sh`.
 
-## Membangun ISO
+## Unduh ISO
 
-Build wajib dijalankan di VM Debian 13, pada path native `~/spider-os-build` — bukan di `/mnt/hgfs`.
+Unduh ISO SpiderOS dari GitHub Actions:
+https://github.com/SerenaaaaRN/spider-os/actions/workflows/build-iso.yml
+
+1. Pilih run sukses teratas (tag `v1.1`) → bagian **Artifacts** →
+   `spideros-iso-<run_number>` → unduh ZIP (±2 GB).
+2. Ekstrak ZIP, lalu verifikasi di Windows:
+
+   ```powershell
+   Get-FileHash .\spideros-v1.1.iso -Algorithm SHA256
+   ```
+
+   Hasilnya harus sama dengan isi `spideros-v1.1.iso.sha256` yang satu paket dengan ISO itu.
+
+Lewat CLI:
 
 ```bash
-git clone https://github.com/SerenaaaaRN/spider-os.git
-cd spider-os
-./scripts/install-hooks.sh
-./scripts/setup-bootloaders.sh
-./scripts/build.sh v1
+gh run list --workflow build-iso.yml --limit 5
+gh run download <run-id> -n spideros-iso-<run-number> -D dist
 ```
 
-`scripts/build.sh` akan menyiapkan sumber Spider-Sense, menjalankan `lb clean` tanpa `--purge` agar cache paket tetap dipakai, membangun ISO, lalu membuat berkas `.sha256` di `dist/`.
+> Artifact tersimpan **14 hari**. Kalau sudah kedaluwarsa, maintainer cukup menjalankan
+> workflow lewat **Run workflow** atau push tag `ci-*`.
 
-Untuk menyalin ISO, log, dan screenshot ke folder Windows:
-
-```bash
-./scripts/sync-artifacts.sh
-```
-
-Alur source memakai Git: edit di Windows → commit → push → `git pull` di VM. Folder bersama `/mnt/hgfs/SpiderOS-Share/spider-os` hanya dipakai untuk artefak.
+Lanjut ke bagian **Memakai ISO**.
 
 ## Memakai ISO
 
-1. Buat flashdisk dari `spideros-v1.iso` dengan Rufus atau Balena Etcher.
+1. Buat flashdisk dari `spideros-v1.1.iso` (hasil unduhan di atas) dengan Rufus atau Balena Etcher.
 2. Jika diperlukan, matikan Secure Boot di BIOS saat boot pertama.
 3. Sistem masuk otomatis sebagai user `spider` dengan kata sandi `live`.
 4. Jalankan monitor sistem:
@@ -87,17 +93,16 @@ Komik ditempatkan sendiri oleh pengguna di `/usr/share/spideros/comics/`, lalu d
 
 SpiderOS ditujukan untuk **penggemar Spider-Man / pengguna muda**: distro live yang menarik secara visual, ringan, dan langsung pakai.
 
-| Akun | Kata sandi | Hak |
-|---|---|---|
-| `spider` | `live` | User harian, auto-login, tanpa sudo |
-| `admin` | `admin123` | Administrator, punya sudo (grup `sudo` + grup perangkat) |
+| Akun     | Kata sandi | Hak                                                      |
+| -------- | ---------- | -------------------------------------------------------- |
+| `spider` | `live`     | User harian, auto-login, tanpa sudo                      |
+| `admin`  | `admin123` | Administrator, punya sudo (grup `sudo` + grup perangkat) |
 
 Pemisahan akun dipakai sebagai pengaman: `spider` tidak bisa menjalankan `sudo`, `admin` satu-satunya yang bisa memasang paket atau mengubah sistem. Firewall `ufw` aktif menyaring koneksi masuk.
 
 ## Dokumentasi
 
 - [`docs/index.md`](docs/index.md) — peta seluruh dokumentasi
-- [`docs/laporan.md`](docs/laporan.md) — laporan tugas besar lengkap
 - [`docs/panduan_pengguna.md`](docs/panduan_pengguna.md) — panduan penggunaan ISO
 - [`docs/release_notes.md`](docs/release_notes.md) — catatan rilis
 - [`docs/catatan.md`](docs/catatan.md) — log pengerjaan dan hasil uji

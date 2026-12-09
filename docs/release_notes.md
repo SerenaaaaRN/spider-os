@@ -47,20 +47,32 @@ Target pengguna: **penggemar Spider-Man / pengguna muda**.
 | Akun | Kata sandi | Hak akses |
 |---|---|---|
 | `spider` | `live` | User harian, auto-login, **tanpa sudo** |
-| `admin` | `admin123` | Anggota grup `sudo`, `audio`, `video`, `plugdev`, `bluetooth`, `dialout`, `cdrom`; bisa `sudo` |
+| `admin` | `admin123` | Anggota grup `sudo`, `audio`, `video`, `plugdev`, `users`, `bluetooth`, `netdev`, `lp`, `scanner`; bisa `sudo` |
 
-- Home masing-masing akun berizin `700`; aturan sudoers berizin `440` di `/etc/sudoers.d/99-spideros-no-sudo`.
+- Home masing-masing akun berizin `700`; aturan sudoers berizin `440` di `/etc/sudoers.d/99-spideros-no-sudo` berisi `!ALL`.
+- Spider dikeluarkan eksplisit dari grup `sudo`; boot memakai `live-config.nocomponents=sudo,policykit` supaya live-config tidak mengembalikan hak sudo/pkexec saat boot.
 - Root dikunci (`passwd -l root`).
-- `ufw` aktif dengan kebijakan default: tolak koneksi masuk, izinkan koneksi keluar.
+- `ufw` aktif dengan kebijakan default: tolak koneksi masuk, izinkan koneksi keluar (divalidasi `systemctl is-enabled ufw` saat build).
 - Hostname: `spideros`
+
+## Build v1.1 — perbaikan keamanan (2026-12-10)
+
+| Item | Nilai |
+|---|---|
+| Nama ISO | `spideros-v1.1.iso` |
+| Perubahan | `live-config.nocomponents=sudo,policykit`; spider dihapus eksplisit dari grup `sudo` + assertion `sudo -n` di hook `0060`; ufw strict (`default deny incoming`, `default allow outgoing`, assertion `systemctl is-enabled ufw`) |
+| Verifikasi | `scripts/verify-users.sh` di VM test — penolakan sudo untuk `spider` sudah lolos |
+| SHA-256 | belum dicatat — isi dari hasil `Get-FileHash` di bawah |
+
+Tabel v1.0 di atas adalah rilis historis; jangan dipakai untuk memverifikasi ISO v1.1.
 
 ## Verifikasi unduhan
 
 ```powershell
-Get-FileHash spideros-v1.iso -Algorithm SHA256
+Get-FileHash spideros-v1.1.iso -Algorithm SHA256
 ```
 
-Hasilnya harus sama dengan nilai SHA-256 di tabel atas.
+Hasilnya dibandingkan dengan nilai SHA-256 v1.1 di atas (atau yang dicatat di `docs/catatan.md`).
 
 ## Keterbatasan
 

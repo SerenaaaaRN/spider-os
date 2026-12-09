@@ -37,7 +37,7 @@ Uji di TEST-VM. Karena `live-build` menyembunyikan menu dan langsung boot ke "Li
 | 13 | `spider-sense --once --no-color` menampilkan metrik `/proc` |  |  |  |
 | 14 | `spider-sense --watch` memperbarui layar real-time |  |  |  |
 | 15 | `cargo` dan `rustc` tidak ada di ISO final |  |  |  |
-| 16 | `sudo ufw status` aktif |  |  |  |
+| 16 | `sudo ufw status verbose` aktif |  |  |  |
 | 17 | Reboot dan shutdown normal |  |  |  |
 | 18 | "SpiderOS Comics" (mcomix) terbuka, cover + bookmark jalan |  |  |  |
 | 19 | Folder `/usr/share/spideros/comics/` ada dengan README |  |  |  |

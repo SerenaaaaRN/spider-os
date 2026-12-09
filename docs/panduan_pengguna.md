@@ -9,7 +9,7 @@ SpiderOS adalah distro live x86-64 turunan Debian 13 (trixie) dengan desktop XFC
 - Windows untuk membuat media boot, atau VM untuk mencoba ISO lebih dulu
 - Secure Boot dimatikan sementara saat uji
 
-File ISO: `dist/spideros-v1.iso`.
+File ISO: `dist/spideros-v1.1.iso`.
 
 ## 2. Membuat flashdisk bootable
 
@@ -17,9 +17,9 @@ Dengan Rufus:
 
 1. Colok flashdisk, buka Rufus.
 2. Pilih flashdisk yang benar di **Device**.
-3. **Boot selection** → pilih `spideros-v1.iso`.
+3. **Boot selection** → pilih `spideros-v1.1.iso`.
 4. Skema partisi: **GPT + UEFI** untuk laptop UEFI, **MBR + BIOS** untuk laptop lama. Karena ISO bersifat hybrid, keduanya biasanya tetap bisa dipakai.
-5. Klik **START**. Bila ditanya mode, pilih **DD Image mode**.
+5. Klik **START**. Bila ditanya mode, coba **ISO Image mode** dulu; kalau laptop tidak mau boot, ulangi dengan **DD Image mode**.
 6. Tunggu sampai berstatus **READY**.
 
 Alternatif dengan Balena Etcher: **Flash from file** → pilih ISO → **Select target** → **Flash!**
@@ -60,7 +60,7 @@ Sistem masuk otomatis sebagai `spider`. Kalau layar login tetap muncul, pilih `s
 ```bash
 su - admin
 sudo apt install fastfetch
-sudo ufw status
+sudo ufw status verbose
 ```
 
 Root tidak bisa dipakai untuk login langsung.
@@ -131,11 +131,9 @@ Status sistem ditampilkan sebagai Tenang (hijau), Waspada (kuning), atau BAHAYA 
 Source ada di Git. Di VM Debian 13, clone repo lalu jalankan:
 
 ```bash
-git clone https://github.com/SerenaaaaRN/spider-os.git
-cd spider-os
-./scripts/install-hooks.sh
-./scripts/setup-bootloaders.sh
-./scripts/build.sh v1
+git clone https://github.com/SerenaaaaRN/spider-os.git ~/spider-os-build
+cd ~/spider-os-build
+./scripts/build.sh v1.1
 ```
 
-`scripts/build.sh` menyiapkan sumber Spider-Sense, menjalankan `lb clean` tanpa `--purge` agar cache tetap dipakai, lalu membangun ISO dan membuat file `.sha256`. Artefak masuk folder `dist/`.
+Build wajib dijalankan di path native VM (`~/spider-os-build`), bukan di shared folder `/mnt/hgfs`. `scripts/build.sh` otomatis menjalankan `install-hooks.sh`, menyiapkan sumber Spider-Sense, menjalankan `lb clean` tanpa `--purge` agar cache tetap dipakai, lalu `lb config` dan `lb build`, dan membuat file `.sha256`. Artefak masuk folder `dist/`. Setelah build, jalankan `./scripts/sync-artifacts.sh` di VM untuk menyalin ISO/log ke folder Windows. `setup-bootloaders.sh` opsional untuk tema menu boot dan dijalankan setelah `lb config` (bukan sebelum `build.sh`, karena `lb config` akan menimpanya).

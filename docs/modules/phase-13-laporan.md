@@ -125,7 +125,7 @@ Pemisahan akun dipakai sebagai pengamanan:
 
 Hook `0060-users.hook.chroot` membuat `admin`, menyalin `/etc/skel`, mengunci root, dan memasang `/etc/sudoers.d/99-spideros-no-sudo` (mode `440`) yang melarang `spider` memakai `sudo`. LightDM dikonfigurasi lewat `lightdm.conf.d/50-spideros.conf` agar auto-login sebagai `spider`. Home tiap akun berizin `700`. Firewall `ufw` aktif dengan kebijakan tolak koneksi masuk dan izinkan koneksi keluar.
 
-Verifikasi di ISO hasil build v3: `id spider`, `id admin`, `sudo -l -U spider` (harus ditolak), `sudo -l -U admin` (diizinkan), `sudo ufw status` (aktif).
+Verifikasi di ISO `v1.1`: `id -nG spider` (tanpa `sudo`), `sudo apt install fastfetch` sebagai `spider` (gagal), `sudo -l -U admin` (diizinkan), `pkcheck --action-id org.freedesktop.policykit.exec --process $$` sebagai `spider` (non-zero), `sudo ufw status verbose` (`deny incoming`, `allow outgoing`). `sudo -l -U spider` tidak dipakai sebagai bukti tunggal karena rule `!ALL` bisa mengeluarkan kode 0.
 
 ### 13.7 Checklist Phase 13
 

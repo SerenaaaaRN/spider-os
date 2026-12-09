@@ -285,7 +285,7 @@ Hasil yang diharapkan adalah berkas ISO hybrid berukuran sekitar 1,8 GB yang dap
 
 ## 4.1 Lingkungan Pengembangan
 
-Build dijalankan di VM Debian 13 pada path native `~/spider-os-build` dan, sebagai jalur alternatif, melalui GitHub Actions (`.github/workflows/build-iso.yml`). Hasil build terakhir menunjukkan pesan `P: Build completed successfully` pada `build.log`. ISO terbaru yang terverifikasi adalah `spideros-v2.iso` dengan ukuran 1.936.654.336 byte dan SHA-256 `9ba567cc4a240a90e28444b8bcc81691d1735190c3aed0456566b607c556199d`, yang sudah diverifikasi cocok di host Windows.
+Build dijalankan di VM Debian 13 pada path native `~/spider-os-build` dan, sebagai jalur alternatif, melalui GitHub Actions (`.github/workflows/build-iso.yml`). Hasil build terakhir menunjukkan pesan `P: Build completed successfully` pada `build.log`. ISO build terbaru adalah `spideros-v1.1.iso` (~1,9 GB), dihasilkan dari perbaikan keamanan Phase 13. Penolakan sudo untuk `spider` sudah diverifikasi langsung di VM test; nilai SHA-256 final dicatat di `docs/release_notes.md`.
 
 Spesifikasi sistem hasil:
 
@@ -351,17 +351,17 @@ Pengujian dilakukan di TEST-VM setelah build final. Hasilnya dirangkum dalam 21 
 | 13 | `spider-sense --once --no-color` | Lulus | Frame tampil di screenshot |
 | 14 | `spider-sense --watch` | Lulus | Mode live dihentikan dengan Ctrl+C |
 | 15 | Toolchain tidak ada di ISO | Lulus | Hook `0400` membuang toolchain |
-| 16 | `sudo ufw status` aktif | Lulus | Layanan di-enable saat build |
+| 16 | `sudo ufw status verbose` aktif | Lulus | `Default: deny (incoming), allow (outgoing)` |
 | 17 | Reboot dan shutdown normal | Lulus | VM beberapa kali di-boot ulang |
 | 18 | SpiderOS Comics (mcomix) terbuka | Lulus | Aplikasi jalan dari menu |
 | 19 | Folder komik tersedia | Lulus | Folder dan README ada di ISO |
 | 20 | Game dari repo terbuka | Lulus | Mines, Sudoku, Bastet, NetHack |
 | 21 | mpv dan audacious terbuka | Lulus | Keduanya jalan dari menu |
 | 22 | Auto-login sebagai `spider` | Lulus | Berhasil di ASUS Vivobook dan Lenovo 82KC |
-| 23 | Akun `admin` bisa `sudo` | Menunggu build Phase 13 | Diverifikasi dengan `sudo -l -U admin` |
-| 24 | `spider` tidak bisa `sudo` | Menunggu build Phase 13 | Diverifikasi dengan `sudo -l -U spider` |
-| 25 | `sudo ufw status` | Lulus | `Status: active`, koneksi masuk ditolak |
-| 26 | Hak akses home & sudoers | Menunggu build Phase 13 | Home `700`, sudoers `440` |
+| 23 | Akun `admin` bisa `sudo` | Lulus (v1.1) | `sudo -l -U admin` diizinkan |
+| 24 | `spider` tidak bisa `sudo` | Lulus (v1.1) | `sudo apt install fastfetch` sebagai spider gagal; `id -nG spider` tanpa `sudo` |
+| 25 | `sudo ufw status verbose` | Lulus | `Status: active`, `Default: deny (incoming), allow (outgoing)` |
+| 26 | Hak akses home & sudoers | Lulus (v1.1) | Home `700`, sudoers `440`, `pkcheck` spider non-zero |
 
 Untuk menjawab rumusan masalah keempat, ISO hybrid dibangun dengan MBR/ISOLINUX untuk BIOS dan partisi EFI/GRUB untuk UEFI. Flashdisk dapat dibuat dengan Rufus atau Balena Etcher; apabila firmware membatasi boot, Secure Boot perlu dimatikan sementara. Prosedur lengkap dan matriks uji perangkat fisik tersedia di `docs/modules/phase-11-usb-hardware.md`. Pengujian kemudian dilaksanakan pada dua laptop fisik: ASUS Vivobook dan Lenovo IdeaPad 82KC. Keduanya berhasil boot dari flashdisk; koneksi internet, desktop, dan aplikasi berfungsi. Perbaikan B01 (tap-to-click) dan B03 (DPI) juga terverifikasi di Lenovo 82KC.
 
@@ -380,7 +380,7 @@ Beberapa keterbatasan masih ada, antara lain sistem live tidak persisten, tidak 
 
 Berdasarkan hasil perancangan, implementasi, dan pengujian, kesimpulan proyek ini adalah sebagai berikut:
 
-1. Proses remastering Debian 13 berhasil dilakukan dengan live-build melalui serangkaian berkas konfigurasi paket, hook, dan aset. Hasilnya adalah ISO `spideros-v2.iso` yang dapat langsung boot ke desktop; build dapat diulang dari repositori, baik di VM maupun melalui GitHub Actions.
+1. Proses remastering Debian 13 berhasil dilakukan dengan live-build melalui serangkaian berkas konfigurasi paket, hook, dan aset. Hasilnya adalah ISO `spideros-v1.1.iso` yang dapat langsung boot ke desktop; build dapat diulang dari repositori, baik di VM maupun melalui GitHub Actions.
 2. VMware Workstation berfungsi sebagai lingkungan pengembangan sekaligus pengujian. VM digunakan untuk menjalankan build, sedangkan TEST-VM dipakai untuk memverifikasi hasil boot dan aplikasi.
 3. Fitur dan elemen tampilan yang dihasilkan meliputi wallpaper, login, Plymouth, terminal, prompt, dan ikon dengan palet Spider-Sense, serta aplikasi pendukung berupa browser, media player, pembaca komik, game, dan Spider-Sense.
 4. Flashdisk hasil remastering dapat langsung terbaca saat booting karena ISO bersifat hybrid dan memuat ISOLINUX untuk BIOS serta GRUB untuk UEFI. Prosedur pembuatan media boot sudah didokumentasikan dan berhasil diuji pada dua laptop fisik (ASUS Vivobook dan Lenovo IdeaPad 82KC).
@@ -432,11 +432,11 @@ Silberschatz, A., Galvin, P. B., & Gagne, G. (2013). *Operating system concepts*
 
 | Item | Nilai |
 | --- | --- |
-| Nama berkas | `spideros-v2.iso` |
-| Ukuran | 1.936.654.336 byte |
-| SHA-256 | `9ba567cc4a240a90e28444b8bcc81691d1735190c3aed0456566b607c556199d` |
+| Nama berkas | `spideros-v1.1.iso` |
+| Ukuran | ~1,9 GB |
+| SHA-256 | lihat `docs/release_notes.md` (build v1.1) |
 | Hasil build | `P: Build completed successfully` |
-| Catatan | Checksum akan berubah lagi setelah build Phase 13 (akun `spider`/`admin`) |
+| Catatan | Checksum final v1.1 belum dicatat di dokumen ini |
 
 ## Lampiran B — Bukti visual
 
@@ -451,11 +451,11 @@ Silberschatz, A., Galvin, P. B., & Gagne, G. (2013). *Operating system concepts*
 
 ## Lampiran C — Panduan singkat penggunaan
 
-1. Buat flashdisk dari ISO terbaru di `dist/` (saat ini `spideros-v2.iso`) dengan Rufus, mode ISO image atau DD.
+1. Unduh `spideros-v1.1.iso` dari artifact GitHub Actions lalu buat flashdisk dengan Rufus, mode ISO image atau DD.
 2. Matikan Secure Boot bila diperlukan, lalu boot dari flashdisk. Di Lenovo, gunakan tombol **Novo → Boot Menu**.
 3. Sistem masuk otomatis sebagai `spider` (kata sandi `live` bila diminta). Akun ini **tanpa sudo**.
 4. Untuk memasang paket atau perawatan, login sebagai `admin` / `admin123` (atau `su - admin` dari sesi `spider`).
 5. Jalankan `neofetch` untuk tampilan statis atau `spider-sense` untuk mode live.
 6. Tambahkan komik ke `/usr/share/spideros/comics/` lalu buka SpiderOS Comics.
-7. Cek keamanan dengan `sudo ufw status` dari akun `admin`.
+7. Cek keamanan dengan `sudo ufw status verbose` dari akun `admin`.
 8. Panduan lengkap tersedia di `docs/panduan_pengguna.md`, sedangkan catatan rilis di `docs/release_notes.md`.

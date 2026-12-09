@@ -1961,7 +1961,7 @@ Uji di TEST-VM. Karena `live-build` menyembunyikan menu dan langsung boot ke "Li
 | 13 | `spider-sense --once --no-color` menampilkan metrik `/proc` |  |  |  |
 | 14 | `spider-sense --watch` memperbarui layar real-time |  |  |  |
 | 15 | `cargo` dan `rustc` tidak ada di ISO final |  |  |  |
-| 16 | `sudo ufw status` aktif |  |  |  |
+| 16 | `sudo ufw status verbose` aktif |  |  |  |
 | 17 | Reboot dan shutdown normal |  |  |  |
 | 18 | "SpiderOS Comics" (mcomix) terbuka, cover + bookmark jalan |  |  |  |
 | 19 | Folder `/usr/share/spideros/comics/` ada dengan README |  |  |  |
@@ -2254,7 +2254,7 @@ Bug temuan Phase 11 sudah masuk [`docs/catatan.md`](../catatan.md) §12.1. Perub
 | Pemisahan akun (Phase 13) | `config/hooks-templates/0060-users.hook.chroot` + `etc/lightdm/lightdm.conf.d/50-spideros.conf` | `spider` harian tanpa sudo, `admin` dengan sudo, auto-login `spider` |
 | Ukuran jendela terminal | `config/includes.chroot_after_packages/etc/skel/.config/xfce4/terminal/terminalrc` | `MiscDefaultGeometry=110x32` + `MiscInheritGeometry=FALSE`; font tetap `Fira Code 11` |
 
-B01 dan B03 sudah terverifikasi di Lenovo IdeaPad 82KC. Setelah rebuild v3, uji ulang di ASUS Vivobook, verifikasi `sudo -l`/`ufw status`, lalu perbarui matriks 11.8 dan checksum.
+B01 dan B03 sudah terverifikasi di Lenovo IdeaPad 82KC. Perbaikan masuk build final `v1.1`; verifikasi akun (`sudo`, `pkcheck`) dan `ufw status verbose` sudah dilakukan di VM test. Uji ulang di ASUS Vivobook dan pembaruan checksum masih tercatat di `catatan.md`.
 
 ### 12.3 Build v2
 
@@ -2427,7 +2427,7 @@ Pemisahan akun dipakai sebagai pengamanan:
 
 Hook `0060-users.hook.chroot` membuat `admin`, menyalin `/etc/skel`, mengunci root, dan memasang `/etc/sudoers.d/99-spideros-no-sudo` (mode `440`) yang melarang `spider` memakai `sudo`. LightDM dikonfigurasi lewat `lightdm.conf.d/50-spideros.conf` agar auto-login sebagai `spider`. Home tiap akun berizin `700`. Firewall `ufw` aktif dengan kebijakan tolak koneksi masuk dan izinkan koneksi keluar.
 
-Verifikasi di ISO hasil build v3: `id spider`, `id admin`, `sudo -l -U spider` (harus ditolak), `sudo -l -U admin` (diizinkan), `sudo ufw status` (aktif).
+Verifikasi di ISO `v1.1`: `id -nG spider` (tanpa `sudo`), `sudo apt install fastfetch` sebagai `spider` (gagal), `sudo -l -U admin` (diizinkan), `pkcheck --action-id org.freedesktop.policykit.exec --process $$` sebagai `spider` (non-zero), `sudo ufw status verbose` (`deny incoming`, `allow outgoing`). `sudo -l -U spider` tidak dipakai sebagai bukti tunggal karena rule `!ALL` bisa mengeluarkan kode 0.
 
 ### 13.7 Checklist Phase 13
 
